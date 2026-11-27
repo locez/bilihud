@@ -86,19 +86,18 @@ paru -S bilihud-git
 
 #### Gentoo Linux
 
-Gentoo 用户可以启用 [gentoo-zh overlay](https://github.com/gentoo-zh/overlay)，然后直接安装 `app-misc/bilihud`：
+Gentoo 用户可以添加 [locez-overlay](https://github.com/locez/locez-overlay)（仓库名为 `locez`），然后安装 `app-misc/bilihud`：
 
 ```bash
 sudo emerge --ask app-eselect/eselect-repository
-sudo eselect repository enable gentoo-zh
-sudo emaint sync -r gentoo-zh
-sudo emerge --ask app-misc/bilihud
+sudo eselect repository add locez git https://github.com/locez/locez-overlay.git
+sudo emaint sync -r locez
 ```
 
-gentoo-zh 中的软件包使用 `~arch` 测试关键字。如果系统使用稳定关键字，请先接受当前架构的 BiliHUD 包；下面以 `amd64` 为例：
+`locez-overlay` 目前提供 `app-misc/bilihud-9999` live ebuild，安装前需接受 `**` 关键字（如果系统使用稳定关键字，相关依赖可能还需要接受对应架构的 `~arch` 测试关键字，例如 `~amd64`）：
 
 ```bash
-echo "app-misc/bilihud ~amd64" | sudo tee /etc/portage/package.accept_keywords/bilihud
+echo "app-misc/bilihud **" | sudo tee /etc/portage/package.accept_keywords/bilihud
 sudo emerge --ask app-misc/bilihud
 ```
 
