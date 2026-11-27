@@ -28,6 +28,11 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10
+      with:
+        enable-cache: true
+
     - name: Install system dependencies (Qt & Wayland)
       run: |
         sudo apt-get update
@@ -35,15 +40,12 @@ jobs:
         cmake ninja-build qt6-base-dev qt6-base-private-dev libwayland-dev liblayershellqtinterface-dev libpulse0 pkg-config build-essential
 
     - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install ".[test]"
+      run: uv sync --locked --extra test --python ${{ matrix.python-version }}
 
     - name: Build sdist and wheel
       run: |
-        python -m pip install build
-        python -m build --sdist --wheel --outdir /tmp/bilihud-dist
-        python - <<'PY'
+        uv build --sdist --wheel --python ${{ matrix.python-version }} --out-dir /tmp/bilihud-dist
+        uv run --no-sync python - <<'PY'
         from pathlib import Path
         import tarfile
         import zipfile
@@ -70,21 +72,21 @@ jobs:
     - name: Lint with ruff
       run: |
         # stop the build if there are Python syntax errors or undefined names
-        ruff check --select=E9,F63,F7,F82 src/
+        uv run --no-sync ruff check --select=E9,F63,F7,F82 src/
         # exit-zero treats all errors as warnings
-        ruff check --exit-zero --statistics src/
+        uv run --no-sync ruff check --exit-zero --statistics src/
 
     - name: Check types
       env:
         PYTHONPATH: vendor/blivedm
-      run: ty check src tests
+      run: uv run --no-sync ty check src tests
 
     - name: Check architecture boundaries
-      run: pytest tests/test_architecture.py
+      run: uv run --no-sync pytest tests/test_architecture.py
 
     - name: Run tests
       run: |
-        xvfb-run pytest
+        xvfb-run -a uv run --no-sync pytest
 
   platform-adapters:
     name: Platform adapters (${{ matrix.os }})
@@ -103,14 +105,17 @@ jobs:
       with:
         python-version: '3.13'
 
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10
+      with:
+        enable-cache: true
+
     - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        python -m pip install ".[test]"
+      run: uv sync --locked --extra test --python 3.13
 
     - name: Run pure Python platform checks
       run: >-
-        python -m pytest -q
+        uv run --no-sync pytest -q
         tests/config/test_config.py
         tests/live/test_obs_api.py
         tests/platform/test_paths.py
@@ -121,4 +126,4 @@ jobs:
       if: runner.os == 'Windows'
       run: |
         openssl version
-        python -m pytest -q tests/platform/test_qt_tls.py
+        uv run --no-sync pytest -q tests/platform/test_qt_tls.py
