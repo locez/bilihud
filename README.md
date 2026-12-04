@@ -15,8 +15,8 @@ BiliHUD 是一个基于 [PyQt6](https://pypi.org/project/PyQt6/) 和 [blivedm](h
 
 ## 界面预览
 
-| 一般模式 | 游戏穿透模式 | 直播控制与 OBS |
-| --- | --- | --- |
+| 一般模式                            | 游戏穿透模式                                 | 直播控制与 OBS                                  |
+| ----------------------------------- | -------------------------------------------- | ----------------------------------------------- |
 | ![一般模式](screenshots/normal.png) | ![游戏穿透模式](screenshots/passthrough.png) | ![直播控制与 OBS](screenshots/live-control.png) |
 
 ## 目录
@@ -63,12 +63,12 @@ BiliHUD 是一个基于 [PyQt6](https://pypi.org/project/PyQt6/) 和 [blivedm](h
 
 BiliHUD 的全屏浮窗能力依赖 compositor 支持 `wlr-layer-shell` 协议。
 
-| 环境 | 支持情况 |
-| --- | --- |
-| KDE Plasma Wayland / KWin | 预期支持全屏应用上方浮窗。 |
-| wlroots 系 compositor | 只要 compositor 提供 `wlr-layer-shell`，预期可用。 |
-| GNOME Wayland / Mutter | 不支持 `wlr-layer-shell`，会回退为普通窗口；不保证普通窗口置顶。 |
-| macOS / Windows | 使用通用 Qt 窗口 backend，不提供 Linux compositor overlay 语义。 |
+| 环境                      | 支持情况                                                         |
+| ------------------------- | ---------------------------------------------------------------- |
+| KDE Plasma Wayland / KWin | 预期支持全屏应用上方浮窗。                                       |
+| wlroots 系 compositor     | 只要 compositor 提供 `wlr-layer-shell`，预期可用。               |
+| GNOME Wayland / Mutter    | 不支持 `wlr-layer-shell`，会回退为普通窗口；不保证普通窗口置顶。 |
+| macOS / Windows           | 使用通用 Qt 窗口 backend，不提供 Linux compositor overlay 语义。 |
 
 ## 安装
 
@@ -215,9 +215,25 @@ bilihud
 
 ### 登录、直播控制与 OBS
 
-在托盘图标右键菜单中选择“扫码登录”完成 Bilibili 登录。直播控制窗口会读取直播间历史标题和当前分区，可以搜索并更新分区、开始或停止直播，并显示 RTMP/SRT 推流信息。
+在托盘图标右键菜单中选择“扫码登录”完成 Bilibili 登录。bilihud设置界面的直播控制窗口**会自动读取直播间ID**，直播间历史标题和当前分区，可以搜索并更新分区、开始或停止直播，并显示 RTMP/SRT 推流信息。
 
-如果需要联动 OBS，请在 OBS 中启用 WebSocket 服务，并在开播窗口填写 OBS 地址、端口和密码。OBS 28 及以上版本内置 WebSocket，默认端口通常为 `4455`。点击“检查 OBS”确认连接后，开始直播时 BiliHUD 会将 RTMP 地址和密钥填入 OBS 并触发推流。
+如果需要联动 OBS，请在 OBS 中启用 WebSocket 服务。OBS 28 及以上版本内置 WebSocket。
+
+需要注意的是，如果是**Gentoo Linux**系统，在构建OBS时需要启用`websocket`USE标志，否则WebSocket将不可用。
+
+```
+media-video/obs-studio websocket
+```
+
+然后安装
+
+```
+sudo emerge --ask --verbose media-video/obs-studio
+```
+
+在直播控制窗口中填写 OBS Websocket 地址、端口和密码。OBS Websocket默认端口通常为 `4455`，可在OBS的顶部菜单栏**工具** > **WebSocket 服务器设置**中设置。
+
+点击“检查 OBS”确认连接后，开始直播时 BiliHUD 会将 RTMP 地址和密钥填入 OBS 并触发推流。
 
 OBS 密码只保存到系统 keyring，不会写入普通配置文件；留空密码即可清除已保存的密码。如果 OBS 未配置、WebSocket 不可连接或自动推流失败，开播成功后仍会显示推流地址和密钥，可以手动复制到 OBS 使用。
 
@@ -258,11 +274,11 @@ Mirror 默认只监听 `127.0.0.1`。弹幕图片和礼物媒体代理只允许 
 
 普通配置只保存非敏感设置，OBS WebSocket 密码保存于系统 keyring。
 
-| 平台 | 默认配置路径 |
-| --- | --- |
-| Linux | `$XDG_CONFIG_HOME/bilihud/config.json`；未设置有效的 `XDG_CONFIG_HOME` 时使用 `~/.config/bilihud/config.json` |
-| macOS | `~/Library/Application Support/bilihud/config.json` |
-| Windows | `%APPDATA%/bilihud/config.json`；`APPDATA` 不可用时使用用户目录下的 `AppData/Roaming/bilihud/config.json` |
+| 平台    | 默认配置路径                                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------------- |
+| Linux   | `$XDG_CONFIG_HOME/bilihud/config.json`；未设置有效的 `XDG_CONFIG_HOME` 时使用 `~/.config/bilihud/config.json` |
+| macOS   | `~/Library/Application Support/bilihud/config.json`                                                           |
+| Windows | `%APPDATA%/bilihud/config.json`；`APPDATA` 不可用时使用用户目录下的 `AppData/Roaming/bilihud/config.json`     |
 
 Windows 和 macOS 是独立的平台路径，不会读取 Linux 的 `~/.config/bilihud` 配置。
 
